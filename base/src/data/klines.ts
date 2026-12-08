@@ -1,7 +1,25 @@
-import { Kline } from "@prisma/client";
-import dayjs from "dayjs";
+const getToday = () => {
+  const today = new Date();
+  const year = today.getFullYear();
+  const month = String(today.getMonth() + 1).padStart(2, "0");
+  const day = String(today.getDate()).padStart(2, "0");
+  return `${year}${month}${day}`;
+};
+interface Kline {
+  code: string;
+  date: number;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+}
 
-const fetchPageKline = async (code: string, begin: number, count = 1000) => {
+export const fetchPageKline = async (
+  code: string,
+  begin: number,
+  count = 1000,
+) => {
   const res = await fetch(
     `https://hongsehuojian.com/fundex-quote/line/kline?securityCode=${code}&count=-${count}&begin=${begin}&period=day&adjust=1&ts=${Date.now()}`,
     {
@@ -62,7 +80,7 @@ const fetchPageKline = async (code: string, begin: number, count = 1000) => {
 
 export const fetchKline = async (code: string) => {
   const count = 1000;
-  const today = +dayjs().format("YYYYMMDD");
+  const today = +getToday();
   let begin = today;
   const kline: Kline[] = [];
 

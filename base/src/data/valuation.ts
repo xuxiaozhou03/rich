@@ -1,11 +1,15 @@
-import { prisma, TaskOptions } from "@/shared";
-import { Valuation } from "@prisma/client";
+type ValuationType = "PE" | "PB" | "PS" | "DID";
 
-const valuationTypes = ["PE", "PB", "PS", "DID"] as const;
+interface Valuation {
+  indexCode: string;
+  type: ValuationType;
+  date: number;
+  value: number;
+  percent: number;
+  peg: number | null;
+}
 
-type ValuationType = (typeof valuationTypes)[number];
-
-async function fetchIndexValuation(
+export async function fetchIndexValuation(
   securityCode: string,
   valuationType: ValuationType,
 ): Promise<Valuation[]> {
@@ -63,30 +67,3 @@ async function fetchIndexValuation(
     })) ?? []
   );
 }
-
-export const getValuationTasks = (
-  indexCode: string,
-): TaskOptions<Valuation[]>[] => {
-  return valuationTypes.map<TaskOptions>((type) => {
-    return {
-      name: `index${indexCode}:${type}`,
-      execute: () => fetchIndexValuation(indexCode, type),
-      validate(data) {
-        return true;
-      },
-      async persist(data) {
-        await prisma.$transaction(async (tx) => {
-          await tx.valuation.deleteMany({
-            where: {
-              indexCode,
-              type,
-            },
-          });
-          await tx.valuation.createMany({
-            data,
-          });
-        });
-      },
-    };
-  });
-};
