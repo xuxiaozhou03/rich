@@ -1,8 +1,8 @@
 type ValuationType = "PE" | "PB" | "PS" | "DID";
 
 interface Valuation {
-  indexCode: string;
-  type: ValuationType;
+  // indexCode: string;
+  // type: ValuationType;
   date: number;
   value: number;
   percent: number;
@@ -55,8 +55,8 @@ export async function fetchIndexValuation(
 
   return (
     res.data?.items?.map((item) => ({
-      indexCode: securityCode,
-      type: valuationType,
+      // indexCode: securityCode,
+      // type: valuationType,
       date: Number(item.tradeDate),
       value: item.valuationValue,
       percent:

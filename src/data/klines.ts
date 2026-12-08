@@ -6,7 +6,7 @@ const getToday = () => {
   return `${year}${month}${day}`;
 };
 interface Kline {
-  code: string;
+  // code: string;
   date: number;
   open: number;
   high: number;
@@ -71,7 +71,7 @@ export const fetchPageKline = async (
         return acc;
       },
       {
-        code,
+        // code,
       } as Kline,
     );
   });
