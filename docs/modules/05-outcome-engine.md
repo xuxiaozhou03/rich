@@ -408,6 +408,12 @@ overlapsPreviousSamePattern60D =
 
 Research Engine 可以分别统计全部样本和非重叠样本，避免只依赖高度相关的重复事件得出结论。
 
+`OutcomeOverlap` 只描述当前事件与同 ETF、同形态的前一个事件之间的关系。
+
+该字段不得直接用于 Research Engine 的非重叠样本筛选。其原因是非重叠样本必须以“最近一个被保留事件”为比较基准；如果前一个事件已经在非重叠筛选中被剔除，该事件不能成为下一次间隔判断的基准。
+
+非重叠样本的最终算法由 Research Engine 负责实现，并必须使用 ETF 的有效日 K 交易日索引计算间隔。
+
 ## 9. Outcome 数据结构
 
 ```ts
@@ -613,6 +619,7 @@ src/outcomes/
 - 计算有效交易日间隔。
 - 计算20D重叠标记。
 - 计算60D重叠标记。
+- 明确这些字段只描述相邻事件关系，不直接决定 Research Engine 的非重叠样本。
 
 ### Task 6：数据库和 Repository
 
@@ -666,5 +673,6 @@ src/outcomes/
 20. Outcome 结果可以追溯到原始形态事件。
 21. Outcome 未来表现数据不得回流到 Pattern Engine。
 22. 所有指标公式和标签规则通过自动化测试。
+23. OutcomeOverlap 不直接用于 Research Engine 的非重叠样本筛选。
 
 本模块完成后，系统可以将历史技术形态转化为标准化的未来表现样本，为 Research Engine 提供统计研究数据。

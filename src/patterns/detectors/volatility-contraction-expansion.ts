@@ -1,4 +1,7 @@
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+} from "../config/index.js";
 import type {
   IdentifyPatternParams,
   PatternMatch,
@@ -19,14 +22,15 @@ const linearQuantile = (values: number[], probability: number): number => {
 export const detectVolatilityContractionExpansion = (
   params: IdentifyPatternParams,
   index: number,
+  config: PatternConfigType = PatternConfig,
 ): PatternMatch => {
-  const config = PatternConfig.patterns.volatilityExpansion;
+  const patternConfig = config.patterns.volatilityExpansion;
   const current = params.dailyKlines[index]!;
   const currentWidth = params.dailyFeatures[index]!.values.boll_width;
   const historicalWidths: number[] = [];
   for (
     let priorIndex = index - 1;
-    priorIndex >= 0 && historicalWidths.length < config.bollPeriod;
+    priorIndex >= 0 && historicalWidths.length < patternConfig.bollPeriod;
     priorIndex -= 1
   ) {
     const width = params.dailyFeatures[priorIndex]!.values.boll_width;
@@ -35,22 +39,22 @@ export const detectVolatilityContractionExpansion = (
     }
   }
   const quantile =
-    historicalWidths.length === config.bollPeriod
-      ? linearQuantile(historicalWidths, config.bollQuantile)
+    historicalWidths.length === patternConfig.bollPeriod
+      ? linearQuantile(historicalWidths, patternConfig.bollQuantile)
       : null;
   const breakoutPrice =
-    index >= config.breakoutPeriod
+    index >= patternConfig.breakoutPeriod
       ? Math.max(
           ...params.dailyKlines
-            .slice(index - config.breakoutPeriod, index)
+            .slice(index - patternConfig.breakoutPeriod, index)
             .map((kline) => kline.high),
         )
       : null;
   const previousAverageVolume =
-    index >= config.volumePeriod
+    index >= patternConfig.volumePeriod
       ? mean(
           params.dailyKlines
-            .slice(index - config.volumePeriod, index)
+            .slice(index - patternConfig.volumePeriod, index)
             .map((kline) => kline.volume),
         )
       : null;

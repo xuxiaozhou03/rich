@@ -6,6 +6,10 @@ import { DataIssueRepository } from "./repositories/data-issue.repository.js";
 import { TrendRepository } from "../patterns/repositories/trend.repository.js";
 import { PatternRepository } from "../patterns/repositories/pattern.repository.js";
 import { OutcomeRepository } from "../outcomes/repositories/outcome.repository.js";
+import {
+  ResearchExperimentService,
+  ResearchService,
+} from "../research/index.js";
 
 const emptyToUndefined = (value: string | undefined): string | undefined =>
   value && value.trim() !== "" ? value.trim() : undefined;
@@ -19,6 +23,8 @@ export const createApp = () => {
   const trendRepository = new TrendRepository();
   const patternRepository = new PatternRepository();
   const outcomeRepository = new OutcomeRepository();
+  const researchService = new ResearchService();
+  const experimentService = new ResearchExperimentService();
 
   app.get("/api/etfs", async (context) => {
     const category = emptyToUndefined(context.req.query("category"));
@@ -124,6 +130,50 @@ export const createApp = () => {
       400,
     );
   });
+
+  app.post("/api/research/runs", async (context) => {
+    const run = await researchService.create(await context.req.json());
+    return context.json({ data: run }, 201);
+  });
+
+  app.get("/api/research/runs", async (context) => {
+    return context.json({ data: await researchService.listRuns() });
+  });
+
+  app.get("/api/research/runs/:id", async (context) => {
+    const run = await researchService.findRun(context.req.param("id"));
+    return run
+      ? context.json({ data: run })
+      : context.json({ error: "研究任务不存在" }, 404);
+  });
+
+  app.post("/api/research/runs/:id/execute", async (context) => {
+    return context.json({
+      data: await researchService.execute(context.req.param("id")),
+    });
+  });
+
+  app.get("/api/research/runs/:id/results", async (context) => {
+    return context.json({
+      data: await researchService.findResults(context.req.param("id")),
+    });
+  });
+
+  app.post("/api/research/experiments", async (context) => {
+    const experiment = await experimentService.create(
+      await context.req.json(),
+    );
+    return context.json({ data: experiment }, 201);
+  });
+
+  app.post(
+    "/api/research/experiments/:id/execute",
+    async (context) => {
+      return context.json({
+        data: await experimentService.execute(context.req.param("id")),
+      });
+    },
+  );
 
   app.get("/health", (context) => context.json({ status: "ok" }));
 

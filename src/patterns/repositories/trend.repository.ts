@@ -64,4 +64,11 @@ export class TrendRepository {
     });
     return record ? fromRecord(record) : null;
   }
+
+  async findAll(): Promise<TrendState[]> {
+    const records = await this.db.trendState.findMany({
+      orderBy: [{ code: "asc" }, { date: "asc" }],
+    });
+    return records.map(fromRecord);
+  }
 }

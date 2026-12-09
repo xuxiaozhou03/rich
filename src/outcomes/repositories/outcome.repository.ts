@@ -86,4 +86,11 @@ export class OutcomeRepository {
     });
     return records.map(fromRecord);
   }
+
+  async findAll(): Promise<PatternOutcome[]> {
+    const records = await this.db.patternOutcome.findMany({
+      orderBy: { triggerDate: "asc" },
+    });
+    return records.map(fromRecord);
+  }
 }

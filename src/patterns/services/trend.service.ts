@@ -1,4 +1,8 @@
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+  type PatternServiceOptions,
+} from "../config/index.js";
 import type {
   IdentifyTrendParams,
   TrendDirection,
@@ -37,6 +41,7 @@ const trendValuesAt = (
 
 export const identifyDirection = (
   values: TrendStateValues,
+  config: PatternConfigType = PatternConfig,
 ): TrendDirection => {
   const {
     ma20,
@@ -66,7 +71,7 @@ export const identifyDirection = (
     ma60 > ma120 &&
     ma20Slope10 > 0 &&
     ma60Slope10 > 0 &&
-    adx14 >= PatternConfig.trend.adxStrongThreshold &&
+    adx14 >= config.trend.adxStrongThreshold &&
     plusDI > minusDI;
   if (strongBullish) {
     return "strong_bullish";
@@ -77,7 +82,7 @@ export const identifyDirection = (
     ma60 < ma120 &&
     ma20Slope10 < 0 &&
     ma60Slope10 < 0 &&
-    adx14 >= PatternConfig.trend.adxStrongThreshold &&
+    adx14 >= config.trend.adxStrongThreshold &&
     minusDI > plusDI;
   if (strongBearish) {
     return "strong_bearish";
@@ -98,18 +103,19 @@ const identifyPhase = (
   direction: TrendDirection,
   values: TrendStateValues,
   states: TrendState[],
+  config: PatternConfigType,
 ): TrendPhase => {
   const previousState = states[index - 1];
   if (direction === "insufficient" || !previousState) {
     return "insufficient";
   }
-  if (index < PatternConfig.phase.pullbackLookbackWeeks) {
+  if (index < config.phase.pullbackLookbackWeeks) {
     return "insufficient";
   }
 
   const current = params.klines[index]!;
   const previousKline = params.klines[index - 1]!;
-  const comparisonIndex = index - PatternConfig.trend.slopeComparisonPeriod;
+  const comparisonIndex = index - config.trend.slopeComparisonPeriod;
   const previousSlope = params.features[comparisonIndex]!.values.ma20_slope10;
   const previousAdx = params.indicators[comparisonIndex]!.values.adx14;
   const priorTwenty = params.klines.slice(index - 20, index);
@@ -151,7 +157,7 @@ const identifyPhase = (
     finite(values.ma60) &&
     current.close < previousKline.close &&
     current.close > values.ma60 &&
-    drawdown >= PatternConfig.phase.pullbackThreshold
+    drawdown >= config.phase.pullbackThreshold
   ) {
     return "pullback";
   }
@@ -176,7 +182,7 @@ const identifyPhase = (
     values.ma20Slope10 > 0 &&
     values.ma20Slope10 > previousSlope &&
     current.close > values.ma20 &&
-    values.adx14 >= PatternConfig.trend.adxAccelerationThreshold
+    values.adx14 >= config.trend.adxAccelerationThreshold
   ) {
     return "accelerating";
   }
@@ -200,6 +206,12 @@ const identifyPhase = (
 };
 
 export class TrendService implements TrendServiceContract {
+  private readonly config: PatternConfigType;
+
+  constructor(options: PatternServiceOptions = { config: PatternConfig }) {
+    this.config = options.config;
+  }
+
   identify(params: IdentifyTrendParams): TrendState[] {
     if (!params.code || params.code.trim() === "") {
       throw new PatternInputError("ETF 代码不能为空");
@@ -214,7 +226,7 @@ export class TrendService implements TrendServiceContract {
     const states: TrendState[] = [];
     for (let index = 0; index < params.klines.length; index += 1) {
       const values = trendValuesAt(params, index);
-      const direction = identifyDirection(values);
+      const direction = identifyDirection(values, this.config);
       states.push({
         code: params.code,
         date: params.klines[index]!.date,
@@ -232,6 +244,7 @@ export class TrendService implements TrendServiceContract {
         state.direction,
         state.values,
         states,
+        this.config,
       );
     }
     return states;

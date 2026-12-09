@@ -22,4 +22,12 @@ export class KlineRepository {
       orderBy: { date: "asc" },
     });
   }
+
+  async findTradingDatesByCodes(codes?: string[]) {
+    return this.db.kline.findMany({
+      where: codes && codes.length > 0 ? { code: { in: codes } } : {},
+      orderBy: [{ code: "asc" }, { date: "asc" }],
+      select: { code: true, date: true },
+    });
+  }
 }

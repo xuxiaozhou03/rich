@@ -49,3 +49,11 @@ export const PatternConfig = {
     },
   },
 } as const;
+
+export type PatternConfig = typeof PatternConfig;
+export type PatternConfigType = PatternConfig;
+
+export interface PatternServiceOptions {
+  config: PatternConfigType;
+  now?: () => Date;
+}

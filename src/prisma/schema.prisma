@@ -127,3 +127,45 @@ model PatternOutcome {
   @@index([code, triggerDate])
   @@index([patternId])
 }
+
+model ResearchRun {
+  id          String           @id @default(cuid())
+  name        String
+  config      Json
+  status      String
+  startedAt   DateTime?
+  completedAt DateTime?
+  error       String?
+  createdAt   DateTime         @default(now())
+  results     ResearchResult[]
+
+  @@index([status, createdAt])
+}
+
+model ResearchResult {
+  id            String      @id @default(cuid())
+  researchRunId String
+  groupKey      String
+  groupValue    String
+  patternId     String
+  window        Int
+  result        Json
+  createdAt     DateTime    @default(now())
+  researchRun   ResearchRun @relation(fields: [researchRunId], references: [id], onDelete: Cascade)
+
+  @@index([researchRunId, patternId, window])
+}
+
+model ResearchExperiment {
+  id          String    @id @default(cuid())
+  name        String
+  patternId   String
+  config      Json
+  status      String
+  result      Json?
+  createdAt   DateTime  @default(now())
+  completedAt DateTime?
+  error       String?
+
+  @@index([patternId, status])
+}

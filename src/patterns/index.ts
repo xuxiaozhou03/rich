@@ -1,4 +1,8 @@
-export { PatternConfig } from "./config/index.js";
+export {
+  PatternConfig,
+  type PatternConfigType,
+  type PatternServiceOptions,
+} from "./config/index.js";
 export {
   PatternAnalysisService,
   type AnalyzePatternParams,

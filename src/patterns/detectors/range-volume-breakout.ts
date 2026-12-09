@@ -1,4 +1,7 @@
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+} from "../config/index.js";
 import type {
   IdentifyPatternParams,
   PatternMatch,
@@ -9,8 +12,9 @@ import { allPassed, condition } from "./conditions.js";
 export const detectRangeVolumeBreakout = (
   params: IdentifyPatternParams,
   index: number,
+  config: PatternConfigType = PatternConfig,
 ): PatternMatch => {
-  const period = PatternConfig.patterns.rangeBreakout.period;
+  const period = config.patterns.rangeBreakout.period;
   const currentKline = params.weeklyKlines[index]!;
   const recentRange = params.weeklyKlines.slice(index - period + 1, index + 1);
   const breakoutWindow = params.weeklyKlines.slice(index - period, index);
@@ -37,9 +41,9 @@ export const detectRangeVolumeBreakout = (
     condition(
       "range_width_within_limit",
       finite(rangeWidth) &&
-        rangeWidth <= PatternConfig.patterns.rangeBreakout.maxRangeWidth,
+        rangeWidth <= config.patterns.rangeBreakout.maxRangeWidth,
       rangeWidth,
-      `range width <= ${PatternConfig.patterns.rangeBreakout.maxRangeWidth}`,
+      `range width <= ${config.patterns.rangeBreakout.maxRangeWidth}`,
     ),
     condition(
       "close_above_previous_20_high",
@@ -50,9 +54,9 @@ export const detectRangeVolumeBreakout = (
     condition(
       "volume_above_threshold",
       finite(volumeRatio) &&
-        volumeRatio > PatternConfig.patterns.rangeBreakout.volumeRatio,
+        volumeRatio > config.patterns.rangeBreakout.volumeRatio,
       volumeRatio,
-      `volume ratio > ${PatternConfig.patterns.rangeBreakout.volumeRatio}`,
+      `volume ratio > ${config.patterns.rangeBreakout.volumeRatio}`,
     ),
     condition(
       "close_above_ma20",

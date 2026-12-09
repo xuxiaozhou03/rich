@@ -1,4 +1,7 @@
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+} from "../config/index.js";
 import type {
   IdentifyPatternParams,
   PatternMatch,
@@ -19,39 +22,40 @@ export const detectBullishLowVolumePullback = (
   params: IdentifyPatternParams,
   index: number,
   states: TrendState[] = params.trendStates,
+  config: PatternConfigType = PatternConfig,
 ): PatternMatch => {
-  const config = PatternConfig.patterns.lowVolumePullback;
+  const patternConfig = config.patterns.lowVolumePullback;
   const current = params.dailyKlines[index]!;
   const weeklyState = latestAtOrBefore(states, current.date);
   const weeklyMa60 = weeklyState?.values.ma60 ?? null;
 
   const downDays =
-    index >= config.pullbackDays
+    index >= patternConfig.pullbackDays
       ? params.dailyKlines
-          .slice(index - config.pullbackDays + 1, index + 1)
+          .slice(index - patternConfig.pullbackDays + 1, index + 1)
           .filter(
             (kline, offset, rows) =>
               kline.close <
               (offset === 0
-                ? params.dailyKlines[index - config.pullbackDays]!.close
+                ? params.dailyKlines[index - patternConfig.pullbackDays]!.close
                 : rows[offset - 1]!.close),
           ).length
       : null;
   const fiveDayVolume =
-    index >= config.pullbackDays - 1
+    index >= patternConfig.pullbackDays - 1
       ? mean(
           params.dailyKlines
-            .slice(index - config.pullbackDays + 1, index + 1)
+            .slice(index - patternConfig.pullbackDays + 1, index + 1)
             .map((kline) => kline.volume),
         )
       : null;
   const priorTwentyVolume =
-    index >= config.pullbackDays + 20 - 1
+    index >= patternConfig.pullbackDays + 20 - 1
       ? mean(
           params.dailyKlines
             .slice(
-              index - config.pullbackDays - 19,
-              index - config.pullbackDays + 1,
+              index - patternConfig.pullbackDays - 19,
+              index - patternConfig.pullbackDays + 1,
             )
             .map((kline) => kline.volume),
         )
@@ -88,9 +92,9 @@ export const detectBullishLowVolumePullback = (
     ),
     condition(
       "minimum_down_days",
-      finite(downDays) && downDays >= config.minimumDownDays,
+      finite(downDays) && downDays >= patternConfig.minimumDownDays,
       downDays,
-      `>= ${config.minimumDownDays}`,
+      `>= ${patternConfig.minimumDownDays}`,
     ),
     condition(
       "close_above_weekly_ma60",
@@ -100,16 +104,16 @@ export const detectBullishLowVolumePullback = (
     ),
     condition(
       "low_volume",
-      finite(volumeRatio) && volumeRatio < config.volumeRatio,
+      finite(volumeRatio) && volumeRatio < patternConfig.volumeRatio,
       volumeRatio,
-      `< ${config.volumeRatio}`,
+      `< ${patternConfig.volumeRatio}`,
     ),
     condition(
       "drawdown_within_limit",
       finite(pullbackAmplitude) &&
-        Math.abs(pullbackAmplitude) <= config.maxDrawdown,
+        Math.abs(pullbackAmplitude) <= patternConfig.maxDrawdown,
       pullbackAmplitude,
-      `absolute drawdown <= ${config.maxDrawdown}`,
+      `absolute drawdown <= ${patternConfig.maxDrawdown}`,
     ),
   ];
 

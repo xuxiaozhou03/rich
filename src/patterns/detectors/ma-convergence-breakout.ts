@@ -1,4 +1,7 @@
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+} from "../config/index.js";
 import type {
   IdentifyPatternParams,
   PatternMatch,
@@ -9,8 +12,9 @@ import { allPassed, condition } from "./conditions.js";
 export const detectMaConvergenceBreakout = (
   params: IdentifyPatternParams,
   index: number,
+  config: PatternConfigType = PatternConfig,
 ): PatternMatch => {
-  const period = PatternConfig.patterns.maConvergence.period;
+  const period = config.patterns.maConvergence.period;
   const currentKline = params.weeklyKlines[index]!;
   const convergenceWindow = params.weeklyFeatures.slice(index - period + 1, index + 1);
   const breakoutWindow = params.weeklyKlines.slice(index - period, index);
@@ -41,9 +45,9 @@ export const detectMaConvergenceBreakout = (
     condition(
       "ma_converged_within_20_weeks",
       finite(minDeviation) &&
-        minDeviation <= PatternConfig.patterns.maConvergence.maxDeviation,
+        minDeviation <= config.patterns.maConvergence.maxDeviation,
       minDeviation,
-      `absolute MA20/MA60 deviation <= ${PatternConfig.patterns.maConvergence.maxDeviation}`,
+      `absolute MA20/MA60 deviation <= ${config.patterns.maConvergence.maxDeviation}`,
     ),
     condition(
       "close_above_previous_20_high",

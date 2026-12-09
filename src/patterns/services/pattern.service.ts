@@ -17,7 +17,11 @@ import { detectBullishLowVolumePullback } from "../detectors/bullish-low-volume-
 import { detectPullbackTrendRecovery } from "../detectors/pullback-trend-recovery.js";
 import { detectVolatilityContractionExpansion } from "../detectors/volatility-contraction-expansion.js";
 import { detectMultiPeriodBullishAlignment } from "../detectors/multi-period-bullish-alignment.js";
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+  type PatternServiceOptions,
+} from "../config/index.js";
 
 interface ActiveEvent {
   event: PatternEvent;
@@ -55,6 +59,7 @@ export const collectPatternEvents = (
   code: string,
   matches: PatternMatch[],
   createdAt: string,
+  config: PatternConfigType = PatternConfig,
 ): PatternEvent[] => {
   const events: PatternEvent[] = [];
   let active: ActiveEvent | null = null;
@@ -69,9 +74,9 @@ export const collectPatternEvents = (
       active.failures += 1;
       const threshold =
         match.expiryRule === "daily"
-          ? PatternConfig.patterns.eventExpiry.dailyFailures
+          ? config.patterns.eventExpiry.dailyFailures
           : match.expiryRule === "weekly"
-            ? PatternConfig.patterns.eventExpiry.weeklyFailures
+            ? config.patterns.eventExpiry.weeklyFailures
             : 1;
       if (active.failures >= threshold) {
         active.event.status = "expired";
@@ -102,9 +107,20 @@ const validateTrendStates = (
 };
 
 export class PatternService implements PatternServiceContract {
-  private readonly trendService = new TrendService();
+  private readonly config: PatternConfigType;
+  private readonly now: () => Date;
+  private readonly trendService: TrendService;
 
-  constructor(private readonly now: () => Date = () => new Date()) {}
+  constructor(
+    options: PatternServiceOptions = {
+      config: PatternConfig,
+      now: () => new Date(),
+    },
+  ) {
+    this.config = options.config;
+    this.now = options.now ?? (() => new Date());
+    this.trendService = new TrendService({ config: options.config });
+  }
 
   identify(params: IdentifyPatternParams): PatternEvent[] {
     if (!params.code || params.code.trim() === "") {
@@ -142,19 +158,24 @@ export class PatternService implements PatternServiceContract {
     );
 
     const maMatches = params.weeklyKlines.map((_, index) =>
-      detectMaConvergenceBreakout(params, index),
+      detectMaConvergenceBreakout(params, index, this.config),
     );
     const rangeMatches = params.weeklyKlines.map((_, index) =>
-      detectRangeVolumeBreakout(params, index),
+      detectRangeVolumeBreakout(params, index, this.config),
     );
     const pullbackMatches = params.dailyKlines.map((_, index) =>
-      detectBullishLowVolumePullback(params, index),
+      detectBullishLowVolumePullback(
+        params,
+        index,
+        params.trendStates,
+        this.config,
+      ),
     );
     const recoveryMatches = params.dailyKlines.map((_, index) =>
-      detectPullbackTrendRecovery(params, index),
+      detectPullbackTrendRecovery(params, index, this.config),
     );
     const volatilityMatches = params.dailyKlines.map((_, index) =>
-      detectVolatilityContractionExpansion(params, index),
+      detectVolatilityContractionExpansion(params, index, this.config),
     );
     const multiPeriodMatches = params.dailyKlines.map((_, index) =>
       detectMultiPeriodBullishAlignment(
@@ -165,12 +186,32 @@ export class PatternService implements PatternServiceContract {
     );
 
     return [
-      ...collectPatternEvents(params.code, maMatches, createdAt),
-      ...collectPatternEvents(params.code, rangeMatches, createdAt),
-      ...collectPatternEvents(params.code, pullbackMatches, createdAt),
-      ...collectPatternEvents(params.code, recoveryMatches, createdAt),
-      ...collectPatternEvents(params.code, volatilityMatches, createdAt),
-      ...collectPatternEvents(params.code, multiPeriodMatches, createdAt),
+      ...collectPatternEvents(params.code, maMatches, createdAt, this.config),
+      ...collectPatternEvents(params.code, rangeMatches, createdAt, this.config),
+      ...collectPatternEvents(
+        params.code,
+        pullbackMatches,
+        createdAt,
+        this.config,
+      ),
+      ...collectPatternEvents(
+        params.code,
+        recoveryMatches,
+        createdAt,
+        this.config,
+      ),
+      ...collectPatternEvents(
+        params.code,
+        volatilityMatches,
+        createdAt,
+        this.config,
+      ),
+      ...collectPatternEvents(
+        params.code,
+        multiPeriodMatches,
+        createdAt,
+        this.config,
+      ),
     ].sort(
       (left, right) =>
         left.triggerDate.localeCompare(right.triggerDate) ||

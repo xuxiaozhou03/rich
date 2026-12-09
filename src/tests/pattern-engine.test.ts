@@ -17,6 +17,7 @@ import {
   PatternService,
 } from "../patterns/services/pattern.service.js";
 import { PatternAnalysisService } from "../patterns/services/pattern-analysis.service.js";
+import { PatternConfig } from "../patterns/config/index.js";
 import {
   identifyDirection,
   TrendService,
@@ -584,7 +585,10 @@ describe("Pattern event lifecycle", () => {
       period: "month" as const,
     }));
     const service = new PatternService(
-      () => new Date("2026-12-09T00:00:00.000Z"),
+      {
+        config: PatternConfig,
+        now: () => new Date("2026-12-09T00:00:00.000Z"),
+      },
     );
     const events = service.identify({
       code: "TEST.SH",

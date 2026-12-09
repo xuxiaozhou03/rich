@@ -764,7 +764,7 @@ interface PatternService {
 
 ### 9.3 配置
 
-所有识别参数集中管理：
+所有识别参数集中定义，并通过依赖注入传递：
 
 ```ts
 export const PatternConfig = {
@@ -806,9 +806,34 @@ export const PatternConfig = {
     },
   },
 } as const;
+
+export type PatternConfig = typeof PatternConfig;
+
+interface PatternServiceOptions {
+  config: PatternConfig;
+}
+
+class PatternService {
+  constructor(options: PatternServiceOptions) {}
+}
+
+class TrendService {
+  constructor(options: PatternServiceOptions) {}
+}
 ```
 
 所有规则阈值必须来自配置或本文件明确给出的固定定义，不允许开发阶段自行调整。
+
+### 9.4 参数注入规则
+
+`PatternService`、全部 Detector 和 `TrendService` 必须支持接收配置实例，不得在业务逻辑中直接读取全局配置。
+
+- 正式识别使用默认 `PatternConfig`。
+- Research Engine 的参数实验使用实验记录中保存的独立配置。
+- 配置通过依赖注入传递，不允许修改全局配置对象。
+- 同一次参数实验中的趋势识别和形态识别必须使用同一套配置。
+- 参数实验产生的趋势状态、形态事件和后续 Outcome 不得写入正式 TrendState、PatternEvent 或 PatternOutcome。
+- 参数实验结果必须与正式识别结果隔离存储。
 
 ## 10. 数据持久化
 
@@ -893,7 +918,8 @@ src/patterns/
 - 创建 TrendDirection。
 - 创建 TrendPhase。
 - 创建 PatternEvent。
-- 创建 PatternConfig。
+- 创建默认 PatternConfig 及其 TypeScript 类型。
+- 创建 PatternServiceOptions。
 - 创建统一输出类型。
 
 ### Task 2：趋势方向识别
@@ -905,6 +931,7 @@ src/patterns/
 - 实现强势下降。
 - 实现数据不足判断。
 - 使用 Feature Engine 提供的 ma60_slope10。
+- TrendService 通过构造函数接收 PatternConfig。
 
 ### Task 3：趋势阶段识别
 
@@ -969,6 +996,8 @@ src/patterns/
 - 测试 BOLL Width 线性插值分位数。
 - 测试分位数窗口排除当前值。
 - 验证不存在未来数据引用。
+- 验证配置注入不会修改默认 PatternConfig。
+- 验证两个不同配置实例可以相互隔离运行。
 
 ## 13. 验收标准
 
@@ -992,6 +1021,8 @@ src/patterns/
 18. 不使用未来收益评价形态。
 19. 不合并成单一趋势评分。
 20. 历史趋势状态和形态事件可以查询。
-21. 所有识别规则通过自动化测试。
+21. PatternService、Detector 和 TrendService 支持配置依赖注入。
+22. 参数实验配置不得修改全局 PatternConfig。
+23. 所有识别规则通过自动化测试。
 
 本模块完成后，系统可以识别 ETF 的趋势方向、趋势阶段和技术形态，为 Outcome Engine 和 Monitor 提供基础数据。

@@ -1,4 +1,7 @@
-import { PatternConfig } from "../config/index.js";
+import {
+  PatternConfig,
+  type PatternConfigType,
+} from "../config/index.js";
 import type {
   IdentifyPatternParams,
   PatternMatch,
@@ -10,25 +13,31 @@ import { allPassed, condition } from "./conditions.js";
 export const detectPullbackTrendRecovery = (
   params: IdentifyPatternParams,
   index: number,
+  config: PatternConfigType = PatternConfig,
 ): PatternMatch => {
-  const config = PatternConfig.patterns.pullbackRecovery;
+  const recoveryConfig = config.patterns.pullbackRecovery;
   const current = params.dailyKlines[index]!;
   const previous = params.dailyKlines[index - 1];
   const ma20 = params.dailyIndicators[index]!.values.sma20;
-  const start = Math.max(0, index - config.lookbackDays + 1);
+  const start = Math.max(0, index - recoveryConfig.lookbackDays + 1);
   const priorPullbacks: Array<ReturnType<typeof detectBullishLowVolumePullback>> = [];
   for (let priorIndex = start; priorIndex <= index; priorIndex += 1) {
-    const match = detectBullishLowVolumePullback(params, priorIndex);
+    const match = detectBullishLowVolumePullback(
+      params,
+      priorIndex,
+      params.trendStates,
+      config,
+    );
     if (match.matched) {
       priorPullbacks.push(match);
     }
   }
   const latestPullback = priorPullbacks.at(-1);
   const priorFiveVolume =
-    index >= config.volumePeriod
+    index >= recoveryConfig.volumePeriod
       ? mean(
           params.dailyKlines
-            .slice(index - config.volumePeriod, index)
+            .slice(index - recoveryConfig.volumePeriod, index)
             .map((kline) => kline.volume),
         )
       : null;
