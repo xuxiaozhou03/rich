@@ -12,6 +12,7 @@ import type {
   TrendState,
   TrendStateValues,
 } from "../types/index.js";
+import type { KlinePeriod } from "../../indicators/index.js";
 import {
   finite,
   PatternInputError,
@@ -213,6 +214,13 @@ export class TrendService implements TrendServiceContract {
   }
 
   identify(params: IdentifyTrendParams): TrendState[] {
+    return this.identifyForPeriod(params, "week");
+  }
+
+  identifyForPeriod(
+    params: IdentifyTrendParams,
+    period: KlinePeriod,
+  ): TrendState[] {
     if (!params.code || params.code.trim() === "") {
       throw new PatternInputError("ETF 代码不能为空");
     }
@@ -232,7 +240,7 @@ export class TrendService implements TrendServiceContract {
         date: params.klines[index]!.date,
         direction,
         phase: "insufficient",
-        period: "week",
+        period,
         values,
       });
     }
@@ -254,7 +262,7 @@ export class TrendService implements TrendServiceContract {
     params: IdentifyTrendParams,
     period: Exclude<IdentifyTrendParams["features"][number]["period"], "day">,
   ): TrendSnapshot[] {
-    const states = this.identify(params);
+    const states = this.identifyForPeriod(params, period);
     return states.map((state) => ({
       code: state.code,
       date: state.date,

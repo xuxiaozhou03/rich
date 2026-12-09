@@ -82,14 +82,15 @@ model TrendState {
   id        String   @id @default(cuid())
   code      String
   date      String
+  period    String   @default("week")
   direction String
   phase     String
   values    String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([code, date])
-  @@index([code, date])
+  @@unique([code, date, period])
+  @@index([code, period, date])
   @@index([direction])
 }
 

@@ -30,4 +30,11 @@ export class KlineRepository {
       select: { code: true, date: true },
     });
   }
+
+  async findLatestByCode(code: string) {
+    return this.db.kline.findFirst({
+      where: { code },
+      orderBy: { date: "desc" },
+    });
+  }
 }

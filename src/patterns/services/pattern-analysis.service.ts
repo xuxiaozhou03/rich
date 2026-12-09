@@ -100,6 +100,24 @@ export class PatternAnalysisService {
       indicators: weeklyIndicators,
       features: weeklyFeatures,
     });
+    const dailyTrendStates = this.trendService.identifyForPeriod(
+      {
+        code: params.code,
+        klines: dailyKlines,
+        indicators: dailyIndicators,
+        features: dailyFeatures,
+      },
+      "day",
+    );
+    const monthlyTrendStates = this.trendService.identifyForPeriod(
+      {
+        code: params.code,
+        klines: monthlyKlines,
+        indicators: monthlyIndicators,
+        features: monthlyFeatures,
+      },
+      "month",
+    );
     const patternEvents = this.patternService.identify({
       code: params.code,
       dailyKlines,
@@ -134,7 +152,11 @@ export class PatternAnalysisService {
       );
     });
 
-    await this.trendRepository.upsertMany(trendStates);
+    await this.trendRepository.replaceForCode(params.code, [
+      ...trendStates,
+      ...dailyTrendStates,
+      ...monthlyTrendStates,
+    ]);
     await this.patternRepository.upsertMany(eventsToPersist);
     await this.patternRepository.expire(
       existingActive

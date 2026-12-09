@@ -42,7 +42,7 @@ export interface TrendState {
   date: string;
   direction: TrendDirection;
   phase: TrendPhase;
-  period: "week";
+  period: KlinePeriod;
   values: TrendStateValues;
 }
 

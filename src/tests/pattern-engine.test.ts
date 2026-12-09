@@ -680,6 +680,9 @@ describe("Pattern analysis integration", () => {
       async upsertMany(states: TrendState[]) {
         persistedTrends = structuredClone(states);
       },
+      async replaceForCode(_code: string, states: TrendState[]) {
+        persistedTrends = structuredClone(states);
+      },
     };
     const patternRepository = {
       async list() {
@@ -701,6 +704,10 @@ describe("Pattern analysis integration", () => {
     assert.equal(result.asOfDate, dailyKlines.at(-1)!.date);
     assert.equal(latest.date, dailyKlines.at(-1)!.date);
     assert.notEqual(latest.values.ma60Slope10, null);
-    assert.equal(persistedTrends.length, result.trendStates.length);
+    assert.ok(persistedTrends.length > result.trendStates.length);
+    assert.deepEqual(
+      [...new Set(persistedTrends.map((state) => state.period))].sort(),
+      ["day", "month", "week"],
+    );
   });
 });

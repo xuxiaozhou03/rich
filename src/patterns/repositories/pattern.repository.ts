@@ -83,4 +83,9 @@ export class PatternRepository {
       data: { status: "expired" },
     });
   }
+
+  async findById(id: string): Promise<PatternEvent | null> {
+    const record = await this.db.patternEvent.findUnique({ where: { id } });
+    return record ? fromRecord(record) : null;
+  }
 }

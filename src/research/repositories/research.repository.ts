@@ -150,6 +150,18 @@ export class ResearchRepository {
     }));
   }
 
+  async findResult(id: string): Promise<ResearchResult | null> {
+    const record = await this.db.researchResult.findUnique({ where: { id } });
+    return record
+      ? {
+          ...(record.result as unknown as ResearchGroupResult),
+          id: record.id,
+          researchRunId: record.researchRunId,
+          createdAt: record.createdAt.toISOString(),
+        }
+      : null;
+  }
+
   async createExperiment(
     config: ResearchExperimentConfig,
   ): Promise<ResearchExperiment> {
@@ -169,6 +181,13 @@ export class ResearchRepository {
       where: { id },
     });
     return record ? experimentFromRecord(record) : null;
+  }
+
+  async listExperiments(): Promise<ResearchExperiment[]> {
+    const records = await this.db.researchExperiment.findMany({
+      orderBy: { createdAt: "desc" },
+    });
+    return records.map(experimentFromRecord);
   }
 
   async markExperimentRunning(id: string): Promise<void> {
