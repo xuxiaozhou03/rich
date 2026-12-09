@@ -5,6 +5,7 @@ import { DataSyncRunRepository } from "./repositories/data-sync-run.repository.j
 import { DataIssueRepository } from "./repositories/data-issue.repository.js";
 import { TrendRepository } from "../patterns/repositories/trend.repository.js";
 import { PatternRepository } from "../patterns/repositories/pattern.repository.js";
+import { OutcomeRepository } from "../outcomes/repositories/outcome.repository.js";
 
 const emptyToUndefined = (value: string | undefined): string | undefined =>
   value && value.trim() !== "" ? value.trim() : undefined;
@@ -17,6 +18,7 @@ export const createApp = () => {
   const issueRepository = new DataIssueRepository();
   const trendRepository = new TrendRepository();
   const patternRepository = new PatternRepository();
+  const outcomeRepository = new OutcomeRepository();
 
   app.get("/api/etfs", async (context) => {
     const category = emptyToUndefined(context.req.query("category"));
@@ -93,6 +95,34 @@ export const createApp = () => {
       activeOnly: context.req.query("active") === "true",
     });
     return context.json({ data: events });
+  });
+
+  app.get("/api/outcomes/:patternEventId", async (context) => {
+    const outcome = await outcomeRepository.findByEventId(
+      context.req.param("patternEventId"),
+    );
+    return outcome
+      ? context.json({ data: outcome })
+      : context.json({ error: "Outcome 不存在" }, 404);
+  });
+
+  app.get("/api/outcomes", async (context) => {
+    const code = emptyToUndefined(context.req.query("code"));
+    const patternId = emptyToUndefined(
+      context.req.query("patternId"),
+    );
+    if (code) {
+      return context.json({ data: await outcomeRepository.findByCode(code) });
+    }
+    if (patternId) {
+      return context.json({
+        data: await outcomeRepository.findByPattern(patternId),
+      });
+    }
+    return context.json(
+      { error: "请提供 code 或 patternId 查询参数" },
+      400,
+    );
   });
 
   app.get("/health", (context) => context.json({ status: "ok" }));

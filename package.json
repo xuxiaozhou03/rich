@@ -8,6 +8,7 @@
     "run": "tsx src/index.ts",
     "data:sync": "prisma migrate deploy --schema src/prisma/schema.prisma && tsx src/data/scripts/sync.ts",
     "patterns:compute": "prisma migrate deploy --schema src/prisma/schema.prisma && tsx src/patterns/scripts/compute.ts",
+    "outcomes:compute": "prisma migrate deploy --schema src/prisma/schema.prisma && tsx src/outcomes/scripts/compute.ts",
     "db:generate": "prisma generate --schema src/prisma/schema.prisma",
     "db:migrate": "prisma migrate deploy --schema src/prisma/schema.prisma",
     "db:migrate:dev": "prisma migrate dev --schema src/prisma/schema.prisma",
