@@ -184,35 +184,29 @@ describe("Indicator input validation", () => {
     );
   });
 
-  it("rejects unfinished week and month Klines", () => {
-    const serviceWithClock = new IndicatorService(
-      undefined,
-      () => new Date("2026-12-09T03:00:00.000Z"),
-    );
+  it("calculates current week and month Klines without completion flags", () => {
     const currentWeek = makeKlines(1).map((kline) => ({
       ...kline,
       date: "2026-12-09",
     }));
-    assert.throws(
-      () =>
-        serviceWithClock.calculate({
-          klines: currentWeek,
-          period: "week",
-        }),
-      IndicatorInputError,
+    assert.equal(
+      service.calculate({
+        klines: currentWeek,
+        period: "week",
+      }).length,
+      1,
     );
 
     const currentMonth = makeKlines(1).map((kline) => ({
       ...kline,
       date: "2026-12-01",
     }));
-    assert.throws(
-      () =>
-        serviceWithClock.calculate({
-          klines: currentMonth,
-          period: "month",
-        }),
-      IndicatorInputError,
+    assert.equal(
+      service.calculate({
+        klines: currentMonth,
+        period: "month",
+      }).length,
+      1,
     );
   });
 });
