@@ -28,3 +28,9 @@ lerna-debug.log*
 .DS_Store
 
 source
+src/prisma/data/*.db
+src/prisma/data/*.db-journal
+src/prisma/data/*.db-shm
+src/prisma/data/*.db-wal
+
+dist

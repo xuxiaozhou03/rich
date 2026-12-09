@@ -1,19 +1,23 @@
-import { fetchEtfs } from "./data/etfs.js";
-import { fetchKline } from "./data/klines.js";
-import { fetchIndexValuation } from "./data/valuation.js";
-import { saveToFile } from "./helper/file.js";
+import { serve } from "@hono/node-server";
+import { pathToFileURL } from "node:url";
+import { createApp } from "./data/api.js";
 
-const main = async () => {
-  const etfs = await fetchEtfs();
-  await saveToFile("./etfs.json", etfs);
+const app = createApp();
+const port = Number(process.env.PORT ?? 3000);
 
-  const klines = await fetchKline(etfs[0].code);
-  await saveToFile(`${etfs[0].code}-kline.json`, klines);
+if (
+  process.argv[1] &&
+  import.meta.url === pathToFileURL(process.argv[1]).href
+) {
+  serve(
+    {
+      fetch: app.fetch,
+      port,
+    },
+    (info) => {
+      console.log(`ETF Trend Monitor listening on http://localhost:${info.port}`);
+    },
+  );
+}
 
-  const pe = await fetchIndexValuation(etfs[0].indexCode, "PE");
-  await saveToFile(`${etfs[0].indexCode}-pe.json`, pe);
-};
-
-main().finally(() => {
-  console.log("done");
-});
+export { app };

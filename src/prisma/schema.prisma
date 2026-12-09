@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./data/etf-trend-monitor.db"
+}
+
+model Etf {
+  code        String   @id
+  name        String
+  indexCode   String
+  indexName   String
+  category    String
+  scale       Float
+  premiumRate Float?
+  inUniverse  Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  klines      Kline[]
+
+  @@index([inUniverse])
+  @@index([indexCode])
+}
+
+model Kline {
+  id        Int      @id @default(autoincrement())
+  code      String
+  date      String
+  open      Float
+  high      Float
+  low       Float
+  close     Float
+  volume    Float
+  amount    Float?
+  source    String
+  fetchedAt DateTime
+  updatedAt DateTime @updatedAt
+  etf       Etf      @relation(fields: [code], references: [code], onDelete: Cascade)
+
+  @@unique([code, date])
+  @@index([code])
+  @@index([date])
+}
+
+model DataSyncRun {
+  id           String      @id @default(cuid())
+  type         String
+  status       String
+  totalCount   Int         @default(0)
+  successCount Int         @default(0)
+  failureCount Int         @default(0)
+  message      String?
+  startedAt    DateTime
+  finishedAt   DateTime?
+  createdAt    DateTime    @default(now())
+  issues       DataIssue[]
+
+  @@index([type, startedAt])
+  @@index([status])
+}
+
+model DataIssue {
+  id        String      @id @default(cuid())
+  code      String?
+  date      String?
+  type      String
+  severity  String
+  message   String
+  details   String?
+  syncRunId String
+  createdAt DateTime    @default(now())
+  syncRun   DataSyncRun @relation(fields: [syncRunId], references: [id], onDelete: Cascade)
+
+  @@index([syncRunId])
+  @@index([code])
+  @@index([type])
+}
