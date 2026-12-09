@@ -145,6 +145,11 @@ describe("Feature formulas", () => {
       "ma20_slope20",
     );
     closeTo(
+      values.ma60_slope10,
+      (10.3 / 10.2 - 1) / 10,
+      "ma60_slope10",
+    );
+    closeTo(
       values.ma60_slope20,
       (10.3 / 10.1 - 1) / 20,
       "ma60_slope20",
@@ -234,13 +239,13 @@ describe("Feature structure and boundaries", () => {
     indicators,
   });
 
-  it("returns all 41 fields aligned by date", () => {
+  it("returns all 42 fields aligned by date", () => {
     assert.equal(points.length, klines.length);
     assert.deepEqual(
       points.map((point) => point.date),
       klines.map((kline) => kline.date),
     );
-    assert.equal(Object.keys(points[0]!.values).length, 41);
+    assert.equal(Object.keys(points[0]!.values).length, 42);
     for (const point of points) {
       for (const value of Object.values(point.values)) {
         assert.ok(
@@ -477,6 +482,6 @@ describe("Feature integration", () => {
 
     assert.equal(points.length, klines.length);
     assert.notEqual(latest.ma5_ma20, null);
-    assert.equal(Object.keys(latest).length, 41);
+    assert.equal(Object.keys(latest).length, 42);
   });
 });

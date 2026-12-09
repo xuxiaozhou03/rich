@@ -7,6 +7,7 @@ type SlopeFeatures = Pick<
   | "ma20_slope5"
   | "ma20_slope10"
   | "ma20_slope20"
+  | "ma60_slope10"
   | "ma60_slope20"
   | "ma60_slope60"
   | "close_slope20"
@@ -46,6 +47,7 @@ export const calculateSlopeFeatures = (
   ma20_slope5: indicatorSlope(indicators, index, "sma20", 5),
   ma20_slope10: indicatorSlope(indicators, index, "sma20", 10),
   ma20_slope20: indicatorSlope(indicators, index, "sma20", 20),
+  ma60_slope10: indicatorSlope(indicators, index, "sma60", 10),
   ma60_slope20: indicatorSlope(indicators, index, "sma60", 20),
   ma60_slope60: indicatorSlope(indicators, index, "sma60", 60),
   close_slope20:

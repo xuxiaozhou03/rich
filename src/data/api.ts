@@ -3,6 +3,8 @@ import { EtfRepository } from "./repositories/etf.repository.js";
 import { KlineRepository } from "./repositories/kline.repository.js";
 import { DataSyncRunRepository } from "./repositories/data-sync-run.repository.js";
 import { DataIssueRepository } from "./repositories/data-issue.repository.js";
+import { TrendRepository } from "../patterns/repositories/trend.repository.js";
+import { PatternRepository } from "../patterns/repositories/pattern.repository.js";
 
 const emptyToUndefined = (value: string | undefined): string | undefined =>
   value && value.trim() !== "" ? value.trim() : undefined;
@@ -13,6 +15,8 @@ export const createApp = () => {
   const klineRepository = new KlineRepository();
   const runRepository = new DataSyncRunRepository();
   const issueRepository = new DataIssueRepository();
+  const trendRepository = new TrendRepository();
+  const patternRepository = new PatternRepository();
 
   app.get("/api/etfs", async (context) => {
     const category = emptyToUndefined(context.req.query("category"));
@@ -70,6 +74,25 @@ export const createApp = () => {
       syncRunId: emptyToUndefined(context.req.query("syncRunId")),
     });
     return context.json({ data: issues });
+  });
+
+  app.get("/api/patterns/trends/:code", async (context) => {
+    const code = context.req.param("code");
+    if (context.req.query("latest") === "true") {
+      const trend = await trendRepository.findLatest(code);
+      return trend
+        ? context.json({ data: trend })
+        : context.json({ error: "趋势状态不存在" }, 404);
+    }
+    return context.json({ data: await trendRepository.findByCode(code) });
+  });
+
+  app.get("/api/patterns/events", async (context) => {
+    const events = await patternRepository.list({
+      code: emptyToUndefined(context.req.query("code")),
+      activeOnly: context.req.query("active") === "true",
+    });
+    return context.json({ data: events });
   });
 
   app.get("/health", (context) => context.json({ status: "ok" }));

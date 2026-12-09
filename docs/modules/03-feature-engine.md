@@ -125,6 +125,7 @@ slope(N) = (MA(t) / MA(t-N) - 1) / N
 | ma20_slope5  | MA20     |
 | ma20_slope10 | MA20     |
 | ma20_slope20 | MA20     |
+| ma60_slope10 | MA60     |
 | ma60_slope20 | MA60     |
 | ma60_slope60 | MA60     |
 
@@ -325,6 +326,7 @@ interface FeaturePoint {
     ma20_slope5: number | null;
     ma20_slope10: number | null;
     ma20_slope20: number | null;
+    ma60_slope10: number | null;
     ma60_slope20: number | null;
     ma60_slope60: number | null;
     close_slope20: number | null;

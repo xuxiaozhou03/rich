@@ -27,6 +27,7 @@ export interface FeatureValues {
   ma20_slope5: number | null;
   ma20_slope10: number | null;
   ma20_slope20: number | null;
+  ma60_slope10: number | null;
   ma60_slope20: number | null;
   ma60_slope60: number | null;
   close_slope20: number | null;

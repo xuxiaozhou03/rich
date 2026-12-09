@@ -77,3 +77,35 @@ model DataIssue {
   @@index([code])
   @@index([type])
 }
+
+model TrendState {
+  id        String   @id @default(cuid())
+  code      String
+  date      String
+  direction String
+  phase     String
+  values    String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([code, date])
+  @@index([code, date])
+  @@index([direction])
+}
+
+model PatternEvent {
+  id          String   @id
+  code        String
+  patternId   String
+  period      String
+  triggerDate String
+  status      String
+  values      String
+  conditions  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([code, patternId, period, triggerDate])
+  @@index([code, triggerDate])
+  @@index([status])
+}
