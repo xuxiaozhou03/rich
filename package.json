@@ -16,7 +16,8 @@
     "@hono/node-server": "1.19.6",
     "@prisma/client": "6.19.1",
     "crypto-js": "^4.2.0",
-    "hono": "4.11.1"
+    "hono": "4.11.1",
+    "trading-signals": "8.4.1"
   },
   "devDependencies": {
     "@types/crypto-js": "^4.2.2",
