@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>rich · ETF 趋势研究系统理论手册</title>
+<style>
+:root{--bg:#f5f7fb;--paper:#fff;--ink:#172033;--muted:#64748b;--line:#e5eaf2;--blue:#356ae6;--blue2:#eaf0ff;--green:#15966a;--amber:#b7791f;--red:#d45151;--shadow:0 12px 35px rgba(26,42,75,.07)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.75 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--blue);text-decoration:none}a:hover{text-decoration:underline}
+.layout{display:grid;grid-template-columns:260px minmax(0,1fr);max-width:1440px;margin:auto;min-height:100vh}
+aside{position:sticky;top:0;height:100vh;overflow:auto;padding:28px 20px;background:#101a2d;color:#dbe5f5}
+.brand{font-size:20px;font-weight:800;letter-spacing:.3px;color:white}.brand small{display:block;font-size:11px;font-weight:500;color:#91a4c2;letter-spacing:1.6px;margin-top:2px}
+.side-intro{font-size:12px;color:#a8b7cf;margin:18px 0 25px}.nav-title{font-size:10px;color:#7487a6;letter-spacing:1.5px;margin:20px 10px 8px}
+nav a{display:block;color:#c3cee0;padding:8px 10px;border-radius:8px;font-size:13px;margin:2px 0}nav a:hover{background:#1b2a44;color:#fff;text-decoration:none}
+main{padding:42px clamp(22px,5vw,76px) 90px;max-width:1120px}
+.eyebrow{color:var(--blue);font-size:12px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase}
+h1{font-size:clamp(32px,4vw,48px);line-height:1.2;letter-spacing:-1.5px;margin:12px 0 18px}
+.lead{font-size:18px;color:#4d5b72;max-width:850px}
+.hero{background:linear-gradient(135deg,#14233e,#243f70);color:white;border-radius:22px;padding:36px;margin:26px 0 34px;box-shadow:var(--shadow)}
+.hero .kicker{font-size:12px;color:#a9c2f4;letter-spacing:1.5px;font-weight:700}.hero h2{font-size:25px;line-height:1.45;margin:10px 0 12px}.hero p{color:#d1dced;margin:0;max-width:760px}
+.hero-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:25px}
+.hero-stat{background:#ffffff12;border:1px solid #ffffff20;border-radius:12px;padding:13px}.hero-stat b{display:block;font-size:20px}.hero-stat span{font-size:11px;color:#b9c9e1}
+section{scroll-margin-top:24px;margin:46px 0}.section-head{display:flex;gap:14px;align-items:flex-start;margin-bottom:20px}.num{width:34px;height:34px;flex:none;border-radius:10px;background:var(--blue2);color:var(--blue);font-weight:800;display:grid;place-items:center}
+h2{font-size:25px;line-height:1.35;margin:0 0 8px}h3{font-size:17px;margin:0 0 8px}h4{font-size:14px;margin:0 0 6px}
+.section-desc{color:var(--muted);margin:0}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:20px;box-shadow:0 3px 12px rgba(25,45,80,.025)}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.state-card{position:relative;overflow:hidden;min-height:150px}.state-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--accent,var(--blue))}
+.state-card p,.card p{color:#59677d;margin:6px 0 0}.tag{display:inline-block;border-radius:99px;background:#f0f3f8;color:#56647a;padding:3px 9px;font-size:11px;margin:4px 4px 0 0}
+.pill-blue{background:#eaf0ff;color:#315fd0}.pill-green{background:#e7f7f0;color:#13815c}.pill-amber{background:#fff5df;color:#9a6815}
+.metric{font-size:26px;font-weight:800;letter-spacing:-.5px}.muted{color:var(--muted)}.small{font-size:12px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:white;border-radius:12px;overflow:hidden}th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#f3f6fb;color:#536178;font-weight:700}tr:last-child td{border-bottom:0}
+.callout{border-left:4px solid var(--blue);background:#eef3ff;padding:15px 18px;border-radius:0 12px 12px 0;margin:18px 0}.callout strong{color:#234eae}
+.warning{border-left-color:#d99b36;background:#fff8e9}.success{border-left-color:var(--green);background:#eaf8f2}
+.flow{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap}.flow-item{flex:1;min-width:125px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.flow-item b{display:block;font-size:13px}.flow-item span{font-size:11px;color:var(--muted)}.arrow{align-self:center;color:#91a0b6;font-size:20px}
+.engine{border:1px solid var(--line);background:white;border-radius:13px;padding:15px;display:grid;grid-template-columns:42px 1fr;gap:12px}.engine-icon{width:40px;height:40px;border-radius:11px;background:#edf2ff;color:#315fd0;display:grid;place-items:center;font-weight:800}.engine p{margin:3px 0 0;color:#637087;font-size:13px}
+.pattern{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:start}.pattern code{font-size:11px;background:#f1f4f9;padding:4px 7px;border-radius:6px;color:#40516b}
+.formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;background:#f4f6fa;border:1px solid var(--line);padding:12px 14px;border-radius:9px;overflow:auto;font-size:13px;color:#263954}
+.bar{height:12px;border-radius:20px;background:#e7ebf2;overflow:hidden;display:flex;margin:12px 0}.bar span:first-child{background:#1a9b70}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}.tabs button{border:1px solid var(--line);background:white;border-radius:8px;padding:8px 12px;color:#526078;cursor:pointer}.tabs button.active{background:#172b4d;color:white;border-color:#172b4d}
+.tab-panel{display:none}.tab-panel.active{display:block}
+details{background:white;border:1px solid var(--line);border-radius:11px;padding:13px 16px;margin:9px 0}summary{cursor:pointer;font-weight:700}details p{color:#5c6a80;margin:8px 0 0}
+.footer{border-top:1px solid var(--line);padding-top:22px;color:#78859a;font-size:12px;margin-top:60px}
+@media(max-width:900px){.layout{grid-template-columns:1fr}aside{position:relative;height:auto;padding:18px 20px}.side-intro,.nav-title,nav{display:none}main{padding:28px 18px 60px}.hero-grid,.grid3{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}.flow{display:grid;grid-template-columns:1fr}.arrow{transform:rotate(90deg);justify-self:center}}
+@media print{aside{display:none}.layout{display:block}main{max-width:none;padding:0 20px}.card,.hero{box-shadow:none;break-inside:avoid}body{background:white}}
+</style>
+</head>
+<body>
+<div class="layout">
+<aside>
+  <div class="brand">rich <small>ETF TREND RESEARCH SYSTEM</small></div>
+  <p class="side-intro">理论基础 · 研究方法 · 引擎职责 · 指标与形态定义</p>
+  <div class="nav-title">理论框架</div>
+  <nav>
+    <a href="#overview">系统定位</a><a href="#market">市场状态</a><a href="#dimensions">指标五维体系</a>
+  </nav>
+  <div class="nav-title">研究方法</div>
+  <nav>
+    <a href="#patterns">技术形态</a><a href="#outcome">未来结果评价</a><a href="#statistics">统计验证</a><a href="#bias">研究偏差控制</a>
+  </nav>
+  <div class="nav-title">系统设计</div>
+  <nav>
+    <a href="#architecture">七大引擎</a><a href="#monitor">研究与监控</a><a href="#roadmap">研究闭环</a><a href="#glossary">术语表</a>
+  </nav>
+</aside>
+<main>
+  <div class="eyebrow">SYSTEM THEORY & RESEARCH METHODOLOGY</div>
+  <h1>ETF 趋势研究系统<br>理论与设计手册</h1>
+  <p class="lead">rich 不是一个简单的指标看盘工具。它是一套通过历史行情研究技术形态、评估未来趋势表现，并将经过验证的形态用于当前 ETF 监控的研究系统。</p>
+  <div class="hero" id="overview">
+    <div class="kicker">CORE RESEARCH QUESTION</div>
+    <h2>什么样的技术形态，<br>更容易形成持续上涨趋势？</h2>
+    <p>系统将价格、成交量、波动率和动量转化为可计算的特征，识别具有明确规则的技术形态，再观察形态出现后的未来表现。最终关注的不是形态“看起来是否漂亮”，而是它是否具有稳定、可重复的历史统计优势。</p>
+    <div class="hero-grid">
+      <div class="hero-stat"><b>日 K</b><span>基础行情粒度</span></div>
+      <div class="hero-stat"><b>中期趋势</b><span>主要研究周期</span></div>
+      <div class="hero-stat"><b>研究优先</b><span>不执行实盘交易</span></div>
+    </div>
+  </div>
+
+  <section id="market">
+    <div class="section-head"><div class="num">01</div><div><h2>市场状态：研究的起点</h2><p class="section-desc">技术分析首先描述市场处于什么状态，而不是直接给出买卖结论。</p></div></div>
+    <div class="grid2">
+      <div class="card state-card" style="--accent:#15966a"><h3>上涨趋势 Uptrend</h3><p>价格高点与低点逐步抬高，均线方向向上。买方力量在一段时间内占优。</p><span class="tag pill-green">趋势延续候选</span></div>
+      <div class="card state-card" style="--accent:#d45151"><h3>下跌趋势 Downtrend</h3><p>价格高点与低点逐步降低，均线方向向下。反弹不一定意味着趋势反转。</p><span class="tag">风险状态</span></div>
+      <div class="card state-card" style="--accent:#b7791f"><h3>震荡状态 Sideways</h3><p>价格在区间内往返，方向性较弱。区间上沿和下沿构成暂时的价格约束。</p><span class="tag pill-amber">等待方向选择</span></div>
+      <div class="card state-card" style="--accent:#356ae6"><h3>趋势转换 Transition</h3><p>原有状态正在变化，例如波动收缩、均线收敛、向上突破或回踩确认。</p><span class="tag pill-blue">重点研究对象</span></div>
+    </div>
+    <div class="callout"><strong>研究重点：</strong>趋势已经形成后再识别，通常会损失一部分早期涨幅。rich 更关注趋势形成与延续过程中，哪些可观测形态能够提供有统计意义的线索。</div>
+  </section>
+
+  <section id="dimensions">
+    <div class="section-head"><div class="num">02</div><div><h2>指标体系：五个观察维度</h2><p class="section-desc">指标是市场行为的测量工具。不同维度回答不同问题，但不能把相关指标当成独立证据简单叠加。</p></div></div>
+    <div class="grid2">
+      <div class="card"><h3>01 · 趋势 Trend</h3><p>判断方向、趋势强度与均线结构。</p><span class="tag">MA20 / MA60 / MA120</span><span class="tag">均线斜率</span><span class="tag">均线排列</span></div>
+      <div class="card"><h3>02 · 成交量 Volume</h3><p>观察价格变化是否伴随成交活跃度变化。</p><span class="tag">成交量均线</span><span class="tag">量比</span><span class="tag">放量 / 缩量</span></div>
+      <div class="card"><h3>03 · 波动率 Volatility</h3><p>衡量价格波动范围，以及低波动向高波动的切换。</p><span class="tag">ATR</span><span class="tag">布林带宽度</span><span class="tag">历史波动率</span></div>
+      <div class="card"><h3>04 · 动量 Momentum</h3><p>衡量价格变化速度、上涨力量及其变化。</p><span class="tag">ROC</span><span class="tag">RSI</span><span class="tag">MACD</span></div>
+      <div class="card"><h3>05 · 价格结构 Price Structure</h3><p>识别高低点关系、区间边界、突破和回踩。</p><span class="tag">高低点抬高</span><span class="tag">区间突破</span><span class="tag">回踩确认</span></div>
+      <div class="card"><h3>维度之间的关系</h3><p>趋势描述方向，成交量描述参与度，波动率描述活动范围，动量描述速度，价格结构描述走势组织方式。</p></div>
+    </div>
+    <h3 style="margin-top:22px">指标解释原则</h3>
+    <table><thead><tr><th>指标</th><th>描述什么</th><th>不能单独证明什么</th></tr></thead><tbody>
+      <tr><td>MA / 均线斜率</td><td>一段窗口内的平均价格方向</td><td>不能证明未来一定延续</td></tr>
+      <tr><td>成交量变化</td><td>成交活跃程度相对变化</td><td>不能直接等同于资金净流入</td></tr>
+      <tr><td>ATR / 布林带宽度</td><td>价格波动范围与收缩扩张</td><td>不能单独判断突破方向</td></tr>
+      <tr><td>RSI / ROC / MACD</td><td>动量与变化速度</td><td>不能保证趋势持续或反转</td></tr>
+      <tr><td>高低点结构</td><td>价格是否形成抬高或降低的结构</td><td>结构识别存在窗口与参数依赖</td></tr>
+    </tbody></table>
+  </section>
+
+  <section id="patterns">
+    <div class="section-head"><div class="num">03</div><div><h2>技术形态：把指标组合成可检验假设</h2><p class="section-desc">每种形态都必须有明确、可复现的识别条件。形态名称只是研究假设，不代表它天然有效。</p></div></div>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="p1">均线收敛突破</button><button data-tab="p2">区间放量突破</button><button data-tab="p3">缩量回调</button><button data-tab="p4">趋势回踩恢复</button><button data-tab="p5">波动收缩扩张</button><button data-tab="p6">多周期共振</button>
+    </div>
+    <div class="card tab-panel active" id="p1"><div class="pattern"><h3>MA_CONVERGENCE_BREAKOUT</h3><code>趋势启动候选</code></div><p>多条均线之间的距离逐步缩小，价格随后向上突破均线密集区域，均线开始向上发散。</p><h4>研究假设</h4><p>均线收敛代表不同观察窗口下的平均成本趋于接近；向上突破可能意味着价格开始脱离原有平衡区。</p><h4>建议观察字段</h4><p><span class="tag">MA 间距 / 价格标准化</span><span class="tag">MA 斜率</span><span class="tag">收敛持续天数</span><span class="tag">突破幅度</span></p></div>
+    <div class="card tab-panel" id="p2"><div class="pattern"><h3>RANGE_VOLUME_BREAKOUT</h3><code>区间突破候选</code></div><p>价格在一定窗口内形成震荡区间，收盘价向上突破区间上沿，并伴随相对成交量放大。</p><h4>研究假设</h4><p>价格突破原有区间，且成交活跃度增加，可能意味着市场对价格区间的重新定价。</p><h4>建议观察字段</h4><p><span class="tag">区间宽度</span><span class="tag">突破幅度</span><span class="tag">量比</span><span class="tag">突破后回落程度</span></p></div>
+    <div class="card tab-panel" id="p3"><div class="pattern"><h3>BULLISH_LOW_VOLUME_PULLBACK</h3><code>趋势延续候选</code></div><p>既有上涨趋势中出现回调，回调阶段成交量相对收缩，价格没有明显破坏原有趋势结构。</p><h4>研究假设</h4><p>相对温和的回调可能代表卖压有限；但缩量也可能来自市场关注度下降，因此需要结合趋势背景验证。</p><h4>建议观察字段</h4><p><span class="tag">趋势背景</span><span class="tag">回撤幅度</span><span class="tag">回调量比</span><span class="tag">支撑位置</span></p></div>
+    <div class="card tab-panel" id="p4"><div class="pattern"><h3>PULLBACK_TREND_RECOVERY</h3><code>趋势恢复候选</code></div><p>上涨趋势中的价格回踩关键均线或结构支撑，随后重新站回参考位置，并出现动量恢复迹象。</p><h4>研究假设</h4><p>回踩后重新转强，可能说明原有趋势结构仍然有效；需要防止把下跌中继误判为健康回调。</p><h4>建议观察字段</h4><p><span class="tag">回踩深度</span><span class="tag">支撑偏离</span><span class="tag">重新站回</span><span class="tag">动量变化</span></p></div>
+    <div class="card tab-panel" id="p5"><div class="pattern"><h3>VOLATILITY_CONTRACTION_EXPANSION</h3><code>波动切换候选</code></div><p>一段时间内波动率持续收缩，随后价格向上运行且波动率开始扩张。</p><h4>研究假设</h4><p>低波动状态可能转向高波动状态，但扩张本身没有方向。只有向上价格结构配合时，才构成看涨研究假设。</p><h4>建议观察字段</h4><p><span class="tag">ATR 分位数</span><span class="tag">带宽变化</span><span class="tag">扩张速度</span><span class="tag">价格方向</span></p></div>
+    <div class="card tab-panel" id="p6"><div class="pattern"><h3>MULTI_PERIOD_BULLISH_ALIGNMENT</h3><code>趋势环境过滤</code></div><p>周线处于主要上涨趋势，月线提供长期背景，日线出现局部转强或回调结束信号。</p><h4>研究假设</h4><p>多个周期方向一致时，局部信号可能处于更有利的趋势环境。多周期数据必须使用当时可获得的信息，避免未来数据泄漏。</p><h4>建议观察字段</h4><p><span class="tag">周线趋势</span><span class="tag">月线背景</span><span class="tag">日线形态</span><span class="tag">周期冲突状态</span></p></div>
+    <div class="callout warning"><strong>重要：</strong>以上是形态的理论定义方向。实际开发时还要为每个形态固化参数、边界条件、事件起点、失效规则和去重规则。不能仅凭名称推断当前代码已经完整实现了这些细节。</div>
+  </section>
+
+  <section id="outcome">
+    <div class="section-head"><div class="num">04</div><div><h2>Outcome：形态出现后，未来发生了什么？</h2><p class="section-desc">形态识别只产生一个历史事件。Outcome Engine 从事件发生日之后的行情中计算结果。</p></div></div>
+    <div class="grid3">
+      <div class="card"><h3>Forward Return</h3><div class="metric">收益</div><p>未来 N 个交易日的收盘价相对事件日价格的变化。</p></div>
+      <div class="card"><h3>MFE</h3><div class="metric">最大有利波动</div><p>未来观察窗口内，价格相对事件日价格达到的最大有利幅度。</p></div>
+      <div class="card"><h3>MAE</h3><div class="metric">最大不利波动</div><p>未来观察窗口内，价格相对事件日价格经历的最大不利幅度。</p></div>
+      <div class="card"><h3>Target Hit</h3><div class="metric">目标触达</div><p>是否在观察窗口内触达预先设定的收益目标。</p></div>
+      <div class="card"><h3>Drawdown</h3><div class="metric">过程回撤</div><p>观察窗口内从阶段高点到后续低点的最大回撤。</p></div>
+      <div class="card"><h3>Sustained Uptrend</h3><div class="metric">持续上涨</div><p>按照预先固定的收益、路径和回撤条件，判断是否满足持续上涨标签。</p></div>
+    </div>
+    <h3 style="margin-top:22px">Forward Return 的基本计算</h3>
+    <div class="formula">ForwardReturn(N) = Close[t + N] / Close[t] - 1</div>
+    <p class="muted small">其中 t 为形态事件日。若使用事件日收盘价作为观察基准，必须保证形态在该收盘时点已经能够被识别，且不使用未来数据。</p>
+    <h3 style="margin-top:20px">持续上涨不是单一收益率</h3>
+    <p>例如两个样本最终都上涨 8%，但一个过程最大回撤为 -3%，另一个为 -12%。它们的路径风险明显不同。研究系统应同时呈现收益与路径风险，而不是只给出一个“成功 / 失败”标签。</p>
+    <div class="callout success"><strong>标签原则：</strong>20D、40D、60D 等观察窗口，以及收益目标、回撤阈值、路径条件，都应在研究前确定并保持一致。可以做参数实验，但必须区分探索样本与验证样本。</div>
+  </section>
+
+  <section id="statistics">
+    <div class="section-head"><div class="num">05</div><div><h2>Research：如何证明形态真的有价值？</h2><p class="section-desc">命中率只是描述性统计。真正有意义的是相对于合理基准的提升，以及这种提升是否稳定。</p></div></div>
+    <div class="card">
+      <h3>示例：比较不同观察对象的未来上涨概率</h3>
+      <p class="muted small">以下数据完全是假设数据，只用于解释研究方法。</p>
+      <table><thead><tr><th>观察样本</th><th>未来 40D 上涨概率</th><th>相对随机基准</th></tr></thead><tbody>
+        <tr><td>全部随机观察点</td><td>45%</td><td>基准</td></tr>
+        <tr><td>处于上涨趋势的观察点</td><td>55%</td><td>+10 个百分点</td></tr>
+        <tr><td>出现目标技术形态的观察点</td><td>62%</td><td>+17 个百分点</td></tr>
+      </tbody></table>
+      <div class="bar"><span style="width:45%"></span><span style="flex:1"></span></div>
+      <div class="small muted">随机基准 45%</div>
+      <div class="bar"><span style="width:62%"></span><span style="flex:1"></span></div>
+      <div class="small muted">目标形态样本 62%</div>
+    </div>
+    <div class="grid2" style="margin-top:14px">
+      <div class="card"><h3>样本量与置信区间</h3><p>成功率必须结合样本量阅读。Wilson 置信区间可以比简单正态近似更稳健地表达比例估计的不确定性。</p></div>
+      <div class="card"><h3>非重叠样本</h3><p>同一 ETF 连续几天反复触发同一种形态，可能对应同一段行情。需要设置事件去重或非重叠规则，避免重复计数放大样本量。</p></div>
+      <div class="card"><h3>分组分析</h3><p>按 ETF、市场阶段、波动环境、趋势背景等分组，检查结果是否由少数品种或某一轮行情驱动。</p></div>
+      <div class="card"><h3>样本外验证</h3><p>先在研究区间提出形态和参数，再在未参与开发的时间区间验证。必要时使用滚动时间窗口进行 walk-forward 检验。</p></div>
+    </div>
+    <h3 style="margin-top:20px">至少应该同时查看的研究指标</h3>
+    <table><thead><tr><th>指标</th><th>作用</th><th>阅读提醒</th></tr></thead><tbody>
+      <tr><td>样本数 N</td><td>衡量证据规模</td><td>样本多不代表独立性强</td></tr>
+      <tr><td>成功率</td><td>描述目标标签出现比例</td><td>必须明确成功标签定义</td></tr>
+      <tr><td>Wilson CI</td><td>描述成功率估计区间</td><td>区间宽说明不确定性大</td></tr>
+      <tr><td>基准差值</td><td>衡量相对随机或趋势基准的提升</td><td>基准应匹配市场环境</td></tr>
+      <tr><td>收益分布 / MFE / MAE</td><td>评价收益空间和路径风险</td><td>不能只看平均值</td></tr>
+      <tr><td>样本外表现</td><td>评价泛化能力</td><td>样本外反复调参会污染验证</td></tr>
+    </tbody></table>
+  </section>
+
+  <section id="bias">
+    <div class="section-head"><div class="num">06</div><div><h2>研究偏差：必须主动防范的问题</h2><p class="section-desc">历史数据很容易给出漂亮结果。系统需要从数据、事件、统计和验证流程上控制偏差。</p></div></div>
+    <details open><summary>未来数据泄漏 Look-ahead Bias</summary><p>在 t 日识别形态时，只能使用 t 日收盘时已经可获得的数据。不能用未来 K 线确认 t 日的局部高低点，也不能用未来才知道的成分信息。</p></details>
+    <details><summary>幸存者偏差 Survivorship Bias</summary><p>如果 ETF 池只包含当前仍存在或当前满足筛选条件的 ETF，历史研究就不是完整的历史可投资样本。应明确当前 ETF 池口径及其限制，不把结果解释为无偏的全市场结论。</p></details>
+    <details><summary>重叠样本与事件聚集</summary><p>相邻日期的形态事件，其未来 20D / 40D / 60D 观察窗口可能高度重叠。应同时提供全部事件统计和非重叠事件统计，并明确事件锚定规则。</p></details>
+    <details><summary>参数过拟合</summary><p>反复调整均线周期、突破阈值和回撤条件，直到历史成功率最高，会把噪声拟合成规律。参数实验应保留样本外区间，并记录实验范围和比较基准。</p></details>
+    <details><summary>市场阶段依赖</summary><p>某形态可能只在强势市场有效。应分市场阶段和波动环境报告结果，避免把特定行情中的优势误认为普遍规律。</p></details>
+    <details><summary>多重检验</summary><p>同时尝试大量形态和参数时，总会出现偶然表现优秀的组合。研究报告需要披露尝试规模，并采用适当的多重检验控制或独立验证。</p></details>
+    <div class="callout warning"><strong>解释边界：</strong>历史统计优势不等于未来保证，更不等于可直接交易的收益承诺。rich 的结论应表述为“历史样本中观察到某种统计关系”，而不是“该形态必然上涨”。</div>
+  </section>
+
+  <section id="architecture">
+    <div class="section-head"><div class="num">07</div><div><h2>系统架构：七大引擎各司其职</h2><p class="section-desc">每个引擎只负责研究链上的一个环节，输入输出契约需要稳定。</p></div></div>
+    <div class="flow">
+      <div class="flow-item"><b>Data</b><span>行情数据</span></div><div class="arrow">→</div>
+      <div class="flow-item"><b>Indicator</b><span>技术指标</span></div><div class="arrow">→</div>
+      <div class="flow-item"><b>Feature</b><span>研究特征</span></div><div class="arrow">→</div>
+      <div class="flow-item"><b>Pattern</b><span>形态事件</span></div>
+    </div>
+    <div style="height:10px"></div>
+    <div class="flow">
+      <div class="flow-item"><b>Outcome</b><span>未来表现</span></div><div class="arrow">→</div>
+      <div class="flow-item"><b>Research</b><span>统计验证</span></div><div class="arrow">→</div>
+      <div class="flow-item"><b>Monitor</b><span>当前监控</span></div>
+    </div>
+    <div class="grid2" style="margin-top:16px">
+      <div class="engine"><div class="engine-icon">D</div><div><h3>01 · Data Engine</h3><p>采集、校验、存储和修复 ETF 日 K。周 K、月 K 从日 K 聚合，确保周期口径一致。</p></div></div>
+      <div class="engine"><div class="engine-icon">I</div><div><h3>02 · Indicator Engine</h3><p>计算 MA、ATR、RSI、MACD、布林带宽度、成交量均线等基础指标。</p></div></div>
+      <div class="engine"><div class="engine-icon">F</div><div><h3>03 · Feature Engine</h3><p>将连续指标转成可组合、可筛选的研究特征，例如均线间距、斜率、量比和波动率分位。</p></div></div>
+      <div class="engine"><div class="engine-icon">P</div><div><h3>04 · Pattern Engine</h3><p>按照固定规则识别形态事件，管理事件日期、参数、状态、失效和去重。</p></div></div>
+      <div class="engine"><div class="engine-icon">O</div><div><h3>05 · Outcome Engine</h3><p>从事件发生日之后计算未来收益、MFE、MAE、目标触达和持续上涨标签。</p></div></div>
+      <div class="engine"><div class="engine-icon">R</div><div><h3>06 · Research Engine</h3><p>按形态、周期、ETF 和参数进行统计，输出样本量、成功率、置信区间和对照结果。</p></div></div>
+      <div class="engine"><div class="engine-icon">M</div><div><h3>07 · Monitor</h3><p>扫描当前 ETF，展示趋势背景、近期形态事件和历史研究证据，不把监控信号包装成确定性买卖建议。</p></div></div>
+    </div>
+  </section>
+
+  <section id="monitor">
+    <div class="section-head"><div class="num">08</div><div><h2>研究与监控：两个不同的问题</h2><p class="section-desc">研究负责验证规律，监控负责发现当前样本。两者必须分离。</p></div></div>
+    <div class="grid2">
+      <div class="card"><span class="tag pill-blue">Research · 历史</span><h3 style="margin-top:10px">什么形态过去更有效？</h3><ul><li>指定形态和参数</li><li>查看历史事件样本</li><li>评价未来 20D / 40D / 60D 表现</li><li>比较基准、ETF 分组和市场阶段</li><li>检查样本外稳定性</li></ul></div>
+      <div class="card"><span class="tag pill-green">Monitor · 当前</span><h3 style="margin-top:10px">现在有哪些 ETF 出现了？</h3><ul><li>查看周线主要趋势</li><li>查看月线长期背景</li><li>识别日线局部形态</li><li>展示形态对应的历史统计证据</li><li>跟踪信号后续变化</li></ul></div>
+    </div>
+    <div class="callout"><strong>监控页面的正确表达：</strong>“该 ETF 当前出现形态 A；历史上符合相同定义的样本，在指定窗口内的统计表现为……”。不要直接把历史成功率当成当前事件的成功概率保证。</div>
+  </section>
+
+  <section id="roadmap">
+    <div class="section-head"><div class="num">09</div><div><h2>完整研究闭环</h2><p class="section-desc">从数据到证据，再回到当前市场，形成可以持续迭代的研究流程。</p></div></div>
+    <div class="card">
+      <ol style="padding-left:22px;margin:0">
+        <li><b>定义研究问题：</b>例如“周线趋势向上时，日线缩量回调是否更容易恢复上涨？”</li>
+        <li><b>定义可观测特征：</b>明确趋势、回调幅度、成交量收缩等计算口径。</li>
+        <li><b>固化形态规则：</b>明确窗口、阈值、事件日、失效和去重方式。</li>
+        <li><b>生成历史事件：</b>在每个 ETF 的历史 K 线上识别事件。</li>
+        <li><b>计算未来结果：</b>对每个事件计算 20D、40D、60D 的收益与路径指标。</li>
+        <li><b>统计并比较：</b>对照随机基准、趋势基准，查看分组和非重叠样本。</li>
+        <li><b>进行稳健性验证：</b>检查不同时间段、ETF 和参数下是否仍有表现。</li>
+        <li><b>用于当前监控：</b>扫描当前市场，展示形态和对应历史证据。</li>
+        <li><b>持续复盘：</b>跟踪新样本，观察历史规律是否衰减或发生变化。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="glossary">
+    <div class="section-head"><div class="num">10</div><div><h2>核心术语表</h2><p class="section-desc">系统文档、代码字段和研究报告尽量使用统一术语。</p></div></div>
+    <table><thead><tr><th>术语</th><th>解释</th></tr></thead><tbody>
+      <tr><td>Pattern / 形态</td><td>由一组明确规则定义的价格与指标组合。</td></tr>
+      <tr><td>Event / 事件</td><td>某 ETF 在某个交易日满足某个形态规则的具体记录。</td></tr>
+      <tr><td>Outcome / 结果</td><td>事件发生后，在指定未来窗口内观察到的表现。</td></tr>
+      <tr><td>Forward Return</td><td>从事件日基准价格到未来指定日期的收益率。</td></tr>
+      <tr><td>MFE</td><td>最大有利波动，观察窗口内最有利的价格变动幅度。</td></tr>
+      <tr><td>MAE</td><td>最大不利波动，观察窗口内最不利的价格变动幅度。</td></tr>
+      <tr><td>Non-overlap</td><td>按规则剔除相互重叠的事件，减少同一行情被重复计数。</td></tr>
+      <tr><td>Baseline</td><td>用于比较的基准样本，例如随机观察点或同趋势状态样本。</td></tr>
+      <tr><td>Out-of-sample</td><td>未参与形态或参数开发的独立时间区间，用于验证泛化能力。</td></tr>
+      <tr><td>Walk-forward</td><td>按时间向前滚动训练 / 研究与验证的过程。</td></tr>
+      <tr><td>Survivorship Bias</td><td>只研究当前仍存在或仍符合筛选条件的 ETF 所产生的幸存者偏差。</td></tr>
+    </tbody></table>
+  </section>
+
+  <div class="footer">
+    <b>rich · ETF Trend Research System</b><br>
+    本手册描述系统的理论框架与研究方法。具体指标公式、形态阈值、事件状态机、数据口径和统计实现，应以仓库中的模块契约与最终代码为准。历史统计用于研究，不构成收益保证。
+  </div>
+</main>
+</div>
+<script>
+document.querySelectorAll('.tabs button').forEach(button=>{
+  button.addEventListener('click',()=>{
+    document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.tab-panel').forEach(x=>x.classList.remove('active'));
+    button.classList.add('active');
+    document.getElementById(button.dataset.tab).classList.add('active');
+  });
+});
+</script>
+</body>
+</html>
