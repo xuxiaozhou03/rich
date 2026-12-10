@@ -99,9 +99,7 @@ export class SyncService {
       ).length;
       failureCount = totalCount - successCount;
       if (failureCount > 0) {
-        throw new Error(
-          `${failureCount} 只 ETF 的历史 K 线采集或校验失败`,
-        );
+        throw new Error(`${failureCount} 只 ETF 的历史 K 线采集或校验失败`);
       }
 
       const klines: StoredKline[] = klineResults.flatMap(

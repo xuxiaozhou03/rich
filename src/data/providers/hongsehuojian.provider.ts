@@ -133,14 +133,16 @@ export class HongsehuojianProvider implements MarketDataProvider {
       });
     }
 
-    return envelope.data.data.map((item) => ({
-      code: asString(item.securityCode),
-      name: asString(item.securityName),
-      scale: asNumber(item.scale),
-      indexCode: asString(item.trackIndex),
-      indexName: asString(item.trackingIndex),
-      premiumRate: asNumber(item.premiumRate),
-    }));
+    return envelope.data.data
+      .filter((item) => item.scale)
+      .map((item) => ({
+        code: asString(item.securityCode),
+        name: asString(item.securityName),
+        scale: asNumber(item.scale),
+        indexCode: asString(item.trackIndex),
+        indexName: asString(item.trackingIndex),
+        premiumRate: asNumber(item.premiumRate),
+      }));
   }
 
   async getDailyKlines(request: DailyKlineRequest): Promise<DailyKline[]> {
@@ -314,7 +316,10 @@ export class HongsehuojianProvider implements MarketDataProvider {
     return result;
   }
 
-  private async requestJson<T>(url: string, code?: string): Promise<ApiEnvelope<T>> {
+  private async requestJson<T>(
+    url: string,
+    code?: string,
+  ): Promise<ApiEnvelope<T>> {
     let response: Response;
     try {
       response = await this.fetchImplementation(url, {
