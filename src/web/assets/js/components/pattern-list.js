@@ -1,5 +1,6 @@
 import { trendLabel } from "./trend-badge.js";
 import { formatPercent } from "../api.js";
+import { periodLabel, statusLabel } from "../labels.js";
 
 const patternLabels = {
   MA_CONVERGENCE_BREAKOUT: "均线收敛突破",
@@ -17,7 +18,7 @@ export const PatternList = {
   },
   emits: ["select"],
   setup() {
-    return { patternLabels, formatPercent, trendLabel };
+    return { patternLabels, formatPercent, trendLabel, periodLabel, statusLabel };
   },
   template: `
     <div v-if="events.length === 0" class="empty-state">暂无形态事件</div>
@@ -30,11 +31,11 @@ export const PatternList = {
       >
         <div class="pattern-item-main">
           <strong>{{ patternLabels[event.patternId] || event.patternId }}</strong>
-          <span class="status-pill" :class="event.status">{{ event.status }}</span>
+          <span class="status-pill" :class="event.status">{{ statusLabel(event.status) }}</span>
         </div>
         <div class="pattern-meta">
           <span>{{ event.triggerDate }}</span>
-          <span>{{ event.period }}</span>
+          <span>{{ periodLabel(event.period) }}</span>
           <span v-if="!compact">{{ event.conditions.length }} 项触发条件</span>
         </div>
       </button>

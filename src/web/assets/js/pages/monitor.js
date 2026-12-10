@@ -2,6 +2,11 @@ import { api, formatNumber, formatScale } from "../api.js";
 import { navigate } from "../router.js";
 import { patternName } from "../components/pattern-list.js";
 import { trendLabel } from "../components/trend-badge.js";
+import {
+  categoryLabel,
+  phaseLabel,
+  resonanceLabel,
+} from "../labels.js";
 
 const patterns = [
   "MA_CONVERGENCE_BREAKOUT",
@@ -94,6 +99,9 @@ export const MonitorPage = {
       navigate,
       patternName,
       trendLabel,
+      phaseLabel,
+      resonanceLabel,
+      categoryLabel,
       formatNumber,
       formatScale,
     };
@@ -102,7 +110,7 @@ export const MonitorPage = {
     <section class="page">
       <div class="page-heading">
         <div>
-          <p class="eyebrow">TREND RADAR</p>
+          <p class="eyebrow">趋势雷达</p>
           <h1>趋势监控</h1>
           <p class="page-subtitle">从研究池中发现正在形成的中期趋势与形态机会。</p>
         </div>
@@ -122,9 +130,9 @@ export const MonitorPage = {
 
       <div class="panel filters-panel">
         <div class="filter-grid">
-          <label>ETF 分类<select v-model="filters.category"><option value="">全部</option><option v-for="item in categories" :key="item">{{ item }}</option></select></label>
+          <label>ETF 分类<select v-model="filters.category"><option value="">全部</option><option v-for="item in categories" :key="item" :value="item">{{ categoryLabel(item) }}</option></select></label>
           <label>趋势方向<select v-model="filters.direction"><option value="">全部</option><option value="strong_bullish">强势上涨</option><option value="bullish">温和上涨</option><option value="sideways">震荡</option><option value="bearish">温和下降</option><option value="strong_bearish">强势下降</option><option value="insufficient">数据不足</option></select></label>
-          <label>趋势阶段<select v-model="filters.phase"><option value="">全部</option><option v-for="phase in ['starting','accelerating','pullback','recovering','weakening','ending','ongoing','sideways','insufficient']" :key="phase">{{ phase }}</option></select></label>
+          <label>趋势阶段<select v-model="filters.phase"><option value="">全部</option><option v-for="phase in ['starting','accelerating','pullback','recovering','weakening','ending','ongoing','sideways','insufficient']" :key="phase" :value="phase">{{ phaseLabel(phase) }}</option></select></label>
           <label>活跃形态<select v-model="filters.patternId"><option value="">全部</option><option v-for="id in patterns" :key="id" :value="id">{{ patternName(id) }}</option></select></label>
           <label>多周期方向<select v-model="filters.resonance"><option value="">全部</option><option value="bullish">三周期看涨</option><option value="bearish">三周期看跌</option><option value="mixed">方向不一致</option><option value="insufficient">数据不足</option></select></label>
           <label>是否有形态<select v-model="filters.hasActivePattern"><option value="">全部</option><option value="true">有</option><option value="false">无</option></select></label>
@@ -144,15 +152,15 @@ export const MonitorPage = {
               <tr v-for="(item, index) in result.items" :key="item.code" @click="navigate('/etf/' + item.code)">
                 <td class="rank">{{ (result.page - 1) * result.pageSize + index + 1 }}</td>
                 <td><div class="etf-cell"><strong>{{ item.name }}</strong><span>{{ item.code }}</span></div></td>
-                <td><span class="category-tag">{{ item.category }}</span></td>
+                <td><span class="category-tag">{{ categoryLabel(item.category) }}</span></td>
                 <td>{{ formatScale(item.scale) }}</td>
                 <td><div class="price-cell"><strong>{{ formatNumber(item.latestClose, 3) }}</strong><span>{{ item.latestDate }}</span></div></td>
                 <td><trend-badge :direction="item.dailyTrend?.direction" compact /></td>
                 <td><trend-badge :direction="item.weeklyTrend?.direction" compact /></td>
                 <td><trend-badge :direction="item.monthlyTrend?.direction" compact /></td>
-                <td>{{ item.mainPhase }}</td>
+                <td>{{ phaseLabel(item.mainPhase) }}</td>
                 <td><div class="pattern-chips"><span v-for="event in item.activePatterns.slice(0,2)" :key="event.id" class="mini-pill">{{ patternName(event.patternId) }}</span><span v-if="item.activePatterns.length > 2">+{{ item.activePatterns.length - 2 }}</span><span v-if="item.activePatterns.length === 0" class="muted">-</span></div></td>
-                <td><span class="resonance" :class="item.resonance">{{ item.resonance }}</span></td>
+                <td><span class="resonance" :class="item.resonance">{{ resonanceLabel(item.resonance) }}</span></td>
               </tr>
             </tbody>
           </table>

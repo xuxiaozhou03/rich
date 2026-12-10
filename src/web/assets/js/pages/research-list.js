@@ -1,5 +1,10 @@
 import { api } from "../api.js";
 import { navigate } from "../router.js";
+import { patternName } from "../components/pattern-list.js";
+import {
+  sampleModeLabel,
+  statusLabel,
+} from "../labels.js";
 
 const patternOptions = [
   ["MA_CONVERGENCE_BREAKOUT", "均线收敛突破"],
@@ -72,12 +77,15 @@ export const ResearchListPage = {
       load,
       createRun,
       navigate,
+      patternName,
+      statusLabel,
+      sampleModeLabel,
     };
   },
   template: `
     <section class="page">
       <div class="page-heading">
-        <div><p class="eyebrow">RESEARCH LAB</p><h1>历史形态研究</h1><p class="page-subtitle">比较技术形态出现后的收益、风险与持续性。</p></div>
+        <div><p class="eyebrow">研究实验室</p><h1>历史形态研究</h1><p class="page-subtitle">比较技术形态出现后的收益、风险与持续性。</p></div>
         <button class="btn primary" @click="showCreate = true">新建研究</button>
       </div>
       <div v-if="loading" class="panel loading-panel"><div class="spinner"></div>正在加载研究...</div>
@@ -86,15 +94,15 @@ export const ResearchListPage = {
       <div v-else class="panel">
         <div class="research-run-list">
           <button v-for="run in data.items" :key="run.id" class="research-run-card" @click="navigate('/research/' + run.id)">
-            <div><span class="status-pill" :class="run.status">{{ run.status }}</span><h2>{{ run.name }}</h2><p>{{ run.config.patternIds.join(', ') }} · {{ run.config.sampleMode }}</p></div>
-            <div class="run-meta"><span>创建 {{ new Date(run.createdAt).toLocaleString('zh-CN') }}</span><span>{{ run.config.windows.join(' / ') }}D</span><strong>查看详情 →</strong></div>
+            <div><span class="status-pill" :class="run.status">{{ statusLabel(run.status) }}</span><h2>{{ run.name }}</h2><p>{{ run.config.patternIds.map(patternName).join(' · ') }} · {{ sampleModeLabel(run.config.sampleMode) }}</p></div>
+            <div class="run-meta"><span>创建 {{ new Date(run.createdAt).toLocaleString('zh-CN') }}</span><span>{{ run.config.windows.join(' / ') }} 日</span><strong>查看详情 →</strong></div>
           </button>
         </div>
       </div>
       <div v-if="showCreate" class="drawer-backdrop" @click.self="showCreate = false">
         <form class="drawer panel form-stack" @submit.prevent="createRun">
           <button type="button" class="drawer-close" @click="showCreate = false">×</button>
-          <p class="eyebrow">NEW RESEARCH RUN</p><h2>创建历史研究</h2>
+          <p class="eyebrow">新建研究</p><h2>创建历史研究</h2>
           <label>研究名称<input v-model="form.name" required /></label>
           <label>形态<select v-model="form.patternId"><option v-for="[id,label] in patternOptions" :key="id" :value="id">{{ label }}</option></select></label>
           <label>样本口径<select v-model="form.sampleMode"><option value="all">全部样本</option><option value="non_overlapping">非重叠样本</option></select></label>

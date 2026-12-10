@@ -10,6 +10,7 @@ import { ResearchListPage } from "./pages/research-list.js";
 import { ResearchDetailPage } from "./pages/research-detail.js";
 import { ExperimentListPage } from "./pages/experiment-list.js";
 import { ExperimentDetailPage } from "./pages/experiment-detail.js";
+import { label, routeLabels } from "./labels.js";
 
 const pageMap = {
   monitor: MonitorPage,
@@ -39,6 +40,8 @@ const App = {
       mobileOpen,
       active,
       go,
+      routeLabels,
+      label,
     };
   },
   template: `
@@ -46,7 +49,7 @@ const App = {
       <aside class="sidebar" :class="{ open: mobileOpen }">
         <button class="brand" @click="go('/')">
           <span class="brand-mark">E</span>
-          <span><strong>ETF Trend</strong><small>MONITOR</small></span>
+          <span><strong>ETF 趋势</strong><small>监控工作台</small></span>
         </button>
         <nav class="side-nav">
           <button :class="{ active: active('monitor') || active('etf-detail') }" @click="go('/')"><span>⌁</span>趋势监控</button>
@@ -58,7 +61,7 @@ const App = {
       <div class="workspace">
         <header class="topbar">
           <button class="mobile-menu" @click="mobileOpen = !mobileOpen">☰</button>
-          <div class="crumb">ETF 趋势工作台 <span>/</span> {{ route.name.replaceAll('-', ' ') }}</div>
+          <div class="crumb">ETF 趋势工作台 <span>/</span> {{ label(routeLabels, route.name, '趋势监控') }}</div>
           <div class="top-actions"><a href="/api/data/sync/runs" target="_blank">同步记录</a><a href="/api/data/issues" target="_blank">数据异常</a></div>
         </header>
         <main class="main-content">

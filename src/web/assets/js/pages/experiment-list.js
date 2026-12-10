@@ -1,5 +1,10 @@
 import { api } from "../api.js";
 import { navigate } from "../router.js";
+import { patternName } from "../components/pattern-list.js";
+import {
+  sampleModeLabel,
+  statusLabel,
+} from "../labels.js";
 
 const patterns = [
   ["MA_CONVERGENCE_BREAKOUT", "均线收敛突破"],
@@ -90,25 +95,28 @@ export const ExperimentListPage = {
       create,
       execute,
       navigate,
+      patternName,
+      statusLabel,
+      sampleModeLabel,
     };
   },
   template: `
     <section class="page">
-      <div class="page-heading"><div><p class="eyebrow">PARAMETER LAB</p><h1>研究实验</h1><p class="page-subtitle">使用独立配置验证不同识别参数，不污染正式形态数据。</p></div><button class="btn primary" @click="showCreate = true">创建实验</button></div>
+      <div class="page-heading"><div><p class="eyebrow">参数实验室</p><h1>研究实验</h1><p class="page-subtitle">使用独立配置验证不同识别参数，不污染正式形态数据。</p></div><button class="btn primary" @click="showCreate = true">创建实验</button></div>
       <div v-if="loading" class="panel loading-panel"><div class="spinner"></div>正在加载实验...</div>
       <div v-else-if="error" class="panel error-state">{{ error }}</div>
       <div v-else-if="data.items.length === 0" class="panel empty-state">暂无参数实验。</div>
       <div v-else class="experiment-grid">
         <article v-for="experiment in data.items" :key="experiment.id" class="panel experiment-card">
-          <span class="status-pill" :class="experiment.status">{{ experiment.status }}</span>
-          <h2>{{ experiment.name }}</h2><p>{{ experiment.patternId }}</p>
-          <div class="experiment-meta"><span>{{ experiment.config.parameterSets.length }} 组参数</span><span>{{ experiment.config.windows.join(' / ') }}D</span><span>{{ experiment.config.sampleMode }}</span></div>
+          <span class="status-pill" :class="experiment.status">{{ statusLabel(experiment.status) }}</span>
+          <h2>{{ experiment.name }}</h2><p>{{ patternName(experiment.patternId) }}</p>
+          <div class="experiment-meta"><span>{{ experiment.config.parameterSets.length }} 组参数</span><span>{{ experiment.config.windows.join(' / ') }} 日</span><span>{{ sampleModeLabel(experiment.config.sampleMode) }}</span></div>
           <div class="card-actions"><button class="btn small" @click="navigate('/experiments/' + experiment.id)">查看详情</button><button class="btn small primary" :disabled="runningId === experiment.id" @click="execute(experiment)">{{ runningId === experiment.id ? '执行中...' : '执行' }}</button></div>
         </article>
       </div>
       <div v-if="showCreate" class="drawer-backdrop" @click.self="showCreate = false">
         <form class="drawer panel form-stack" @submit.prevent="create">
-          <button type="button" class="drawer-close" @click="showCreate = false">×</button><p class="eyebrow">NEW EXPERIMENT</p><h2>创建参数实验</h2>
+          <button type="button" class="drawer-close" @click="showCreate = false">×</button><p class="eyebrow">新建实验</p><h2>创建参数实验</h2>
           <label>实验名称<input v-model="form.name" required /></label>
           <label>形态<select v-model="form.patternId"><option v-for="[id,label] in patterns" :key="id" :value="id">{{ label }}</option></select></label>
           <label>ETF 代码（逗号分隔）<input v-model="form.etfCodes" placeholder="留空表示全部研究池" /></label>
